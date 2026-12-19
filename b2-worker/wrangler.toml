@@ -1,0 +1,15 @@
+name = "luna-vault-b2-worker"
+main = "src/index.js"
+compatibility_date = "2025-05-01"
+
+[vars]
+# แทนที่ด้วย S3 Endpoint, Region และชื่อ Private Bucket จาก Backblaze B2 ของคุณ
+B2_ENDPOINT = "https://s3.us-west-004.backblazeb2.com"
+B2_REGION = "us-west-004"
+B2_BUCKET = "replace-with-your-private-bucket-name"
+ALLOWED_ORIGINS = "https://lalune210.github.io"
+
+# ความลับ 3 ตัวนี้ห้ามใส่ในไฟล์นี้! ให้ตั้งด้วยคำสั่ง:
+#   npx wrangler secret put B2_KEY_ID
+#   npx wrangler secret put B2_APP_KEY
+#   npx wrangler secret put VAULT_ACCESS_TOKEN
