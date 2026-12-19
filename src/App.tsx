@@ -7,7 +7,6 @@ import {
   FolderPlus,
   Heart,
   Image as ImageIcon,
-  KeyRound,
   Lock,
   Menu,
   Music,
@@ -596,6 +595,37 @@ export const App: React.FC = () => {
     showToast('บันทึกการตั้งค่าแล้ว');
   };
 
+  // Secret triple-tap on the main logo (within ~1200ms) opens the Hidden Vault prompt.
+  const logoTapTimesRef = useRef<number[]>([]);
+  const logoLastTouchRef = useRef(0);
+  const registerLogoTap = useCallback(
+    (fromTouch: boolean) => {
+      if (activeScope !== 'normal') return;
+      const now = Date.now();
+      if (fromTouch) logoLastTouchRef.current = now;
+      // iOS Safari may emit a synthetic click after a tap; ignore it to avoid double counting
+      if (!fromTouch && now - logoLastTouchRef.current < 700) return;
+      const recent = logoTapTimesRef.current.filter((ts) => now - ts <= 1200);
+      recent.push(now);
+      if (recent.length >= 3) {
+        logoTapTimesRef.current = [];
+        setPendingMoveToHiddenPhoto(null);
+        setShowHiddenPrompt(true);
+        setSidebarOpen(false);
+      } else {
+        logoTapTimesRef.current = recent;
+      }
+    },
+    [activeScope]
+  );
+  const logoSecretProps = {
+    onClick: () => registerLogoTap(false),
+    onPointerUp: (e: React.PointerEvent) => {
+      if (e.pointerType === 'touch' || e.pointerType === 'pen') registerLogoTap(true);
+    },
+    onDoubleClick: (e: React.MouseEvent) => e.preventDefault(),
+  };
+
   // Loading initial meta check
   if (normalHasVault === null) {
     return (
@@ -671,7 +701,11 @@ export const App: React.FC = () => {
       />
 
       <aside className={`sidebar ${sidebarOpen ? 'open' : ''}`}>
-        <div className="brand-card">
+        <div
+          className={"brand-card" + (activeScope === 'normal' ? " secret-logo-trigger" : "")}
+          data-testid="main-logo"
+          {...(activeScope === 'normal' ? logoSecretProps : {})}
+        >
           <img
             src={activeScope === 'hidden' ? 'art/mascot-secret.webp' : 'art/mascot-day.webp'}
             alt="มูน ลูน่า และดับเบิ้ล"
@@ -808,20 +842,7 @@ export const App: React.FC = () => {
             <Music size={15} /> คลังเพลงคลอ ({activeIndex?.music.length || 0})
           </button>
 
-          {activeScope === 'normal' ? (
-            <button
-              type="button"
-              className="btn btn-secret-entry w-full btn-sm"
-              data-testid="enter-hidden-vault-btn"
-              onClick={() => {
-                setPendingMoveToHiddenPhoto(null);
-                setShowHiddenPrompt(true);
-                setSidebarOpen(false);
-              }}
-            >
-              <KeyRound size={15} /> เข้าห้องลับ (เข้ารหัสแยก)
-            </button>
-          ) : (
+          {activeScope === 'hidden' && (
             <button
               type="button"
               className="btn btn-primary w-full btn-sm"
@@ -861,6 +882,19 @@ export const App: React.FC = () => {
           >
             <Menu size={18} />
           </button>
+
+          <div
+            className={"mobile-brand" + (activeScope === 'normal' ? " secret-logo-trigger" : "")}
+            data-testid="mobile-main-logo"
+            {...(activeScope === 'normal' ? logoSecretProps : {})}
+          >
+            <img
+              src={activeScope === 'hidden' ? 'art/mascot-secret.webp' : 'art/mascot-day.webp'}
+              alt="Luna Vault"
+              draggable={false}
+            />
+            <span>{activeScope === 'hidden' ? 'ห้องลับ' : 'Luna Vault'}</span>
+          </div>
 
           <div className="search-wrap">
             <Search size={16} />

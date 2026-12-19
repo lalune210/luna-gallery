@@ -1089,3 +1089,55 @@ button {
     font-size: 17px;
   }
 }
+
+/* Secret triple-tap logo: no text selection / no suspicious cursor */
+.secret-logo-trigger {
+  cursor: default;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.secret-logo-trigger img {
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+.mobile-brand {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .mobile-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 700;
+    font-size: 14.5px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .mobile-brand img {
+    width: 38px;
+    height: 30px;
+    object-fit: cover;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    display: block;
+  }
+  [data-theme='secret'] .mobile-brand {
+    color: #FF8AA0;
+    text-shadow: 0 0 10px rgba(255, 42, 75, 0.65);
+  }
+  [data-theme='secret'] .mobile-brand img {
+    border-color: #FF2A4B;
+    box-shadow: 0 0 10px rgba(255, 42, 75, 0.45);
+  }
+}
+
+@media (max-width: 400px) {
+  .mobile-brand span {
+    display: none;
+  }
+}
