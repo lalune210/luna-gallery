@@ -120,7 +120,19 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ settings, onSave, 
         </div>
 
         <div className="alert alert-info" style={{ fontSize: 12.5 }}>
-          เชื่อมต่อผ่าน Cloudflare Worker ส่วนตัวของคุณ (ฟรี 10 GB บน Backblaze B2 ไม่ต้องผูกบัตร) โดยไฟล์ทั้งหมดถูกเข้ารหัส AES-256-GCM ก่อนออกจากเครื่องเสมอ
+          <strong>วิธีเปิดซิงค์คลาวด์บนเครื่องนี้ (2 ขั้นตอน):</strong>
+          <ol style={{ margin: '6px 0 0', paddingLeft: 20, lineHeight: 1.6 }}>
+            <li>
+              เลือก <strong>คลาวด์ Backblaze B2</strong> ด้านบน แล้ววาง <strong>Vault Access Token</strong> ในช่องด้านล่าง
+              (Worker URL ใส่ไว้ให้แล้ว)
+            </li>
+            <li>
+              กด <strong>ทดสอบการเชื่อมต่อ</strong> ให้ขึ้นว่าสำเร็จ จากนั้นกด <strong>ย้ายข้อมูลจากเครื่องขึ้นคลาวด์</strong> แล้วกด <strong>บันทึกการตั้งค่า</strong>
+            </li>
+          </ol>
+          <div style={{ marginTop: 6 }}>
+            ไฟล์ทั้งหมดถูกเข้ารหัส AES-256-GCM บนเครื่องก่อนส่งขึ้น Backblaze B2 (Bucket <code>lune-vault</code>, ฟรี 10 GB) เสมอ
+          </div>
         </div>
 
         <div className="field">
@@ -128,7 +140,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ settings, onSave, 
           <input
             className="input"
             type="url"
-            placeholder="https://luna-vault-b2.your-subdomain.workers.dev"
+            placeholder="https://luna-gallery-b2.clipboard-k7m2.workers.dev"
             value={draft.workerUrl}
             onChange={(e) => setDraft({ ...draft, workerUrl: e.target.value })}
           />
@@ -139,7 +151,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ settings, onSave, 
           <input
             className="input"
             type="password"
-            placeholder="รหัสผ่านเชื่อมต่อ Worker ที่ตั้งไว้ใน Cloudflare Secret"
+            placeholder="วาง Vault Access Token ที่นี่"
+            data-testid="b2-access-token"
             value={draft.accessToken}
             onChange={(e) => setDraft({ ...draft, accessToken: e.target.value })}
           />
@@ -154,11 +167,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ settings, onSave, 
         {migrateStatus && <div className="alert alert-info">{migrateStatus}</div>}
 
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
-          <button type="button" className="btn btn-secondary btn-sm" disabled={testing} onClick={handleTest}>
+          <button type="button" className="btn btn-secondary btn-sm" disabled={testing} onClick={handleTest} data-testid="test-b2-connection">
             <RefreshCw size={14} /> {testing ? 'กำลังทดสอบ...' : 'ทดสอบการเชื่อมต่อ'}
           </button>
-          <button type="button" className="btn btn-secondary btn-sm" disabled={migrating} onClick={handleMigrate}>
-            <CloudUpload size={14} /> {migrating ? 'กำลังซิงค์...' : 'ซิงค์ข้อมูลในเครื่องขึ้น B2'}
+          <button type="button" className="btn btn-secondary btn-sm" disabled={migrating} onClick={handleMigrate} data-testid="migrate-to-b2">
+            <CloudUpload size={14} /> {migrating ? 'กำลังย้ายข้อมูล...' : 'ย้ายข้อมูลจากเครื่องขึ้นคลาวด์'}
           </button>
         </div>
 

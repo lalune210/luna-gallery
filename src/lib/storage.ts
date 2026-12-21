@@ -12,9 +12,12 @@ export interface StorageBackend {
 
 const SETTINGS_KEY = 'luna-vault-settings-v1';
 
+/** Public URL of the deployed Luna Vault B2 Worker (no secret here — the Access Token is entered by the user). */
+export const DEFAULT_WORKER_URL = 'https://luna-gallery-b2.clipboard-k7m2.workers.dev';
+
 export const DEFAULT_SETTINGS: AppSettings = {
   storageMode: 'local',
-  workerUrl: '',
+  workerUrl: DEFAULT_WORKER_URL,
   accessToken: '',
   autoLockMinutes: 10,
   defaultUploadCompress: true,
@@ -25,7 +28,9 @@ export function loadSettings(): AppSettings {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
     if (!raw) return { ...DEFAULT_SETTINGS };
-    return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+    const merged = { ...DEFAULT_SETTINGS, ...JSON.parse(raw) } as AppSettings;
+    if (!merged.workerUrl || !merged.workerUrl.trim()) merged.workerUrl = DEFAULT_WORKER_URL;
+    return merged;
   } catch {
     return { ...DEFAULT_SETTINGS };
   }
